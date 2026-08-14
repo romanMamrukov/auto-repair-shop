@@ -68,7 +68,7 @@ export default function Home() {
             <div className="label light-label">White-label business profile</div>
             <h2>Motorbase Demo</h2>
             <p className="contact-address">Your business address</p>
-            <p>Replace this profile with the next client's real business data without changing the platform.</p>
+            <p>Replace this profile with the next client&apos;s real business data without changing the platform.</p>
             <p><strong>{t.phone}:</strong> <a href={PHONE_HREF}>{PHONE_DISPLAY}</a></p>
             <div className="contact-actions"><a className="btn brand-btn" href={PHONE_HREF}>{t.call}</a><a className="btn ghost-btn" href={FB_URL}>{t.facebook}</a><a className="btn ghost-btn" href={MAP_URL}>{t.directions}</a></div>
           </div>

@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 const isProduction = process.env.NODE_ENV === 'production';
-const basePath = isProduction ? '/dar-motors' : '';
+const basePath = isProduction ? '/auto-repair-shop' : '';
 const config: NextConfig = {
   reactStrictMode: true,
   output: 'export',
