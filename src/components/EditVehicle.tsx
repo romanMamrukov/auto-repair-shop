@@ -1,3 +1,0 @@
-'use client';
-import { useEffect, useState } from 'react';import { getVehicles } from '@/lib/store';import { Vehicle } from '@/lib/types';import VehicleForm from './VehicleForm';import {useI18n} from './LanguageProvider';import {getAdminMessages} from '@/lib/admin-i18n';
-export default function EditVehicle() {const [v,setV]=useState<Vehicle>();const[loaded,setLoaded]=useState(false);const{locale}=useI18n();const t=getAdminMessages(locale);useEffect(()=>{const id=new URLSearchParams(window.location.search).get('id');setV(getVehicles().find(x=>x.id===id));setLoaded(true)},[]);if(!loaded)return <p>{t.loading}</p>;if(!v)return <p>{t.notFound}</p>;return <><div className="label">{t.inventory}</div><h1>{t.edit}: {v.manufacturer} {v.model}</h1><VehicleForm initial={v}/></>}
