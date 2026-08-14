@@ -1,0 +1,4 @@
+import {z} from 'zod';
+export const leadSchema=z.object({customer:z.string().min(2),phone:z.string().min(6),email:z.string().email().optional().or(z.literal('')),message:z.string().min(3)});
+export const vehicleSchema=z.object({manufacturer:z.string().min(1),model:z.string().min(1),year:z.number().min(1950).max(2030),price:z.number().nonnegative(),mileage:z.number().nonnegative()});
+export const partSchema=z.object({name:z.string().min(2),category:z.string().min(1),subcategory:z.string().min(1),price:z.number().nonnegative(),condition:z.enum(['New','Used','Refurbished']),quantity:z.number().int().nonnegative(),compatibleMakes:z.array(z.string()).default([]),compatibleModels:z.array(z.string()).default([]),yearFrom:z.number().min(1950).max(2100).optional(),yearTo:z.number().min(1950).max(2100).optional()}).refine(x=>!x.yearFrom||!x.yearTo||x.yearFrom<=x.yearTo,{message:'yearFrom must be <= yearTo',path:['yearTo']});

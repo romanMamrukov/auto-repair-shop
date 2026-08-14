@@ -1,0 +1,1 @@
+'use client';import VehicleForm from '@/components/VehicleForm';import {useI18n} from '@/components/LanguageProvider';import {getAdminMessages} from '@/lib/admin-i18n';export default function New(){const{locale}=useI18n();const t=getAdminMessages(locale);return <><div className="label">{t.inventory}</div><h1>{t.addVehicle}</h1><VehicleForm/></>}

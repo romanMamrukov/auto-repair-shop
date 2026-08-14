@@ -1,0 +1,3 @@
+'use client';
+import {useEffect,useState} from 'react';import {getParts} from '@/lib/store';import {Part} from '@/lib/types';import PartForm from './PartForm';import {useI18n} from './LanguageProvider';import {getAdminMessages} from '@/lib/admin-i18n';
+export default function EditPart(){const[p,setP]=useState<Part>();const[loaded,setLoaded]=useState(false);const{locale}=useI18n();const t=getAdminMessages(locale);useEffect(()=>{const id=new URLSearchParams(window.location.search).get('id');setP(getParts().find(x=>x.id===id));setLoaded(true)},[]);if(!loaded)return <p>{t.loading}</p>;if(!p)return <p>{t.notFound}</p>;return <><div className="label">{t.parts}</div><h1>{t.edit}: {p.name}</h1><PartForm initial={p}/></>}
