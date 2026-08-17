@@ -1,30 +1,71 @@
-# Motorbase — Universal Automotive Inventory Platform
+# Motorbase
 
-A validation-first vehicle inventory system with a public storefront and a staff-oriented admin workflow. The default build runs in **demo mode** with browser-local data so it can be shown to the customer before a backend account is configured.
+Reusable vehicle, parts, and enquiry management platform for independent automotive businesses.
 
-## What is implemented
-- Public home, inventory, vehicle detail and enquiry flow.
-- Filters for manufacturer, fuel and status (schema supports expansion to price/year/transmission).
-- Admin dashboard, vehicle list, create/edit/delete, Draft/Available/Reserved/Sold workflow.
-- Multi-image browser upload preview/removal in demo mode (cover defaults to first image).
-- Lead inbox with New/Contacted/Closed states.
-- Five realistic Latvia-oriented demo vehicles.
-- Centralized starter copy module for later LV/RU/EN i18n.
-- Supabase PostgreSQL schema, RLS policies and Storage bucket migration.
-- Zod validation primitives and Vitest validation tests.
+Motorbase is designed to replace one-off dealership websites with a configurable product core: a public inventory, a staff-oriented admin workflow, and a production path based on Supabase. The current repository is a **customer-validation build**, not a production system.
 
-## Important MVP boundary
-The customer-validation build intentionally uses localStorage for write operations. This removes backend setup from the first 10-minute test and lets the employee add/edit cars immediately. **Do not use demo mode for real customer data.** The included Supabase migration is the production foundation; wiring the repository layer to Supabase Auth/DB/Storage is the first post-validation implementation step.
+[View the D.A.R. Motors configuration](https://romanmamrukov.github.io/dar-motors/) · [Read the white-label guide](./WHITE_LABEL_GUIDE.md) · [Review the production checklist](./PRODUCTION_CHECKLIST.md)
 
-## Local run
+## Product problem
+
+Small workshops and vehicle sellers often publish stock through social posts, calls, and manually maintained listings. Updates depend on one person, enquiries are difficult to track, and each new website becomes another custom codebase.
+
+Motorbase tests a repeatable alternative:
+
+- staff can create and update inventory without editing source code;
+- customers can browse vehicles and parts in LV, RU, or EN;
+- enquiries move through explicit lead states;
+- branding and business data can be configured for another operator;
+- the validation build can later move to authenticated cloud storage without redesigning the product flow.
+
+## Current capability
+
+| Area | Implemented |
+|---|---|
+| Public experience | Home, vehicle inventory, parts inventory, details, filtering, enquiry flow |
+| Staff workflow | Demo login, dashboard, create/edit/delete, image preview, stock and lead statuses |
+| Inventory | Vehicles and parts with fitment, OEM/part data, condition, quantity, and compatibility notes |
+| Localisation | LV / RU / EN public and admin interfaces |
+| Production foundation | Supabase schema, RLS policies, Storage bucket migration, Zod validation |
+| Delivery | Static GitHub Pages demo, Vercel-oriented production path, customer test and handover documents |
+
+## Status and boundary
+
+**Status:** validation MVP / white-label product foundation.
+
+The demo intentionally stores changes in `localStorage`. Data is device-local, unauthenticated, and unsuitable for real customer or business records. Supabase assets are included as the production foundation but are not yet wired to the application repository layer.
+
+The current Pages configuration still carries the D.A.R. Motors base path and branded demo assumptions. Separating generic Motorbase defaults from client configuration is an open productisation task.
+
+## Architecture
+
+- Next.js 15, React 19, TypeScript
+- Tailwind CSS
+- React Hook Form and Zod
+- Vitest validation tests
+- Supabase PostgreSQL, Auth, RLS, and Storage migration assets
+- static export for the validation demo
+
+```text
+src/app/                 routes and page composition
+src/components/          reusable public and admin UI
+src/lib/                 copy, validation, and demo repository logic
+supabase/migrations/     production database and access policies
+public/                  static assets and Pages compatibility files
+```
+
+## Run locally
+
 ```bash
 cp .env.example .env.local
 npm install
 npm run dev
 ```
-Open http://localhost:3000 and http://localhost:3000/admin. Demo login: `demo@darmotors.local` / `demo1234`.
 
-## Quality checks
+Open the public application and `/admin`. Demo credentials are for browser-local validation only and must never be reused in production.
+
+## Quality gates
+
 ```bash
 npm run typecheck
 npm run lint
@@ -32,62 +73,33 @@ npm test
 npm run build
 ```
 
-## Supabase production setup
-1. Create a Supabase project.
-2. Run `supabase/migrations/001_initial.sql` in SQL Editor or through Supabase CLI migrations.
-3. Create the first admin user in Auth.
-4. Insert that user's UUID into `public.profiles` with role `admin`.
-5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` locally/Vercel. Never expose the service-role key.
-6. Replace the demo repository in `src/lib/store.ts` with a Supabase repository. Public reads use anon + RLS; admin writes require authenticated session. Upload images to `vehicle-images` and store only storage paths in `vehicle_images`.
-7. Add server-side validation/rate limiting for public leads before accepting production traffic.
+## Production gates
 
-## Deployment
-### Vercel demo
-Import the GitHub repository into Vercel, set `NEXT_PUBLIC_DEMO_MODE=true`, deploy. Browser-local changes are per-device and are not shared.
+Before using Motorbase for real inventory or enquiries:
 
-### Production
-Set `NEXT_PUBLIC_DEMO_MODE=false`, configure Supabase environment variables, complete the Supabase repository/auth integration, then deploy. Use a custom domain only after the customer confirms branding/contact/legal content.
+1. connect Supabase Auth, PostgreSQL, and Storage;
+2. enforce RLS for every staff write and public read path;
+3. move enquiry submission behind server-side validation, spam protection, and rate limiting;
+4. compress and validate mobile image uploads;
+5. remove public demo credentials and demo-mode fallbacks;
+6. verify privacy, retention, and consent requirements;
+7. add CI for type checking, linting, tests, and the production build;
+8. separate reusable product configuration from each client deployment.
 
-## Manual checks still required
-- iPhone/Android image selection from camera roll.
-- Real photographs and image compression quality.
-- Customer's actual phone/address/service copy.
-- Latvian/Russian/English wording.
-- Supabase auth/session and storage integration before production.
-- Privacy notice/consent requirements for enquiry data.
+## Documentation
 
-See `CUSTOMER_TEST_PLAN.md`, `CUSTOMER_FEEDBACK.md`, and `PRODUCTION_CHECKLIST.md`.
+- [`CUSTOMER_TEST_PLAN.md`](./CUSTOMER_TEST_PLAN.md)
+- [`CUSTOMER_FEEDBACK.md`](./CUSTOMER_FEEDBACK.md)
+- [`PRODUCTION_CHECKLIST.md`](./PRODUCTION_CHECKLIST.md)
+- [`WHITE_LABEL_GUIDE.md`](./WHITE_LABEL_GUIDE.md)
+- [`GITHUB_PAGES.md`](./GITHUB_PAGES.md)
+- [`BUSINESS_DATA.md`](./BUSINESS_DATA.md)
+- [`CHANGELOG_V0.4.md`](./CHANGELOG_V0.4.md)
 
+## Security
 
-## GitHub Pages demo edition
+Do not submit real personal data through the validation build. See [`SECURITY.md`](./SECURITY.md) for reporting guidance and the supported-use boundary.
 
-This repository has been adapted for GitHub Pages static hosting. Dynamic vehicle routes were replaced with query-based static routes so vehicles created in browser-local demo mode can still be opened without rebuilding the site.
+## Licence
 
-For the exact deployment procedure, see [`GITHUB_PAGES.md`](./GITHUB_PAGES.md).
-
-Quick commands:
-
-```bash
-npm install
-npm run dev
-npm run build:pages
-npm run deploy:pages
-```
-
-## v0.3 Motorbase demo branded edition
-
-This edition adds:
-- LV / RU / EN public UI with browser-persisted language selection;
-- visual identity based on the supplied Motorbase demo workshop signage;
-- real address and business identity data;
-- Facebook and map/directions links;
-- GitHub Pages-safe production base path `/dar-motors`;
-- `.nojekyll` retained through `public/.nojekyll`;
-- hardened demo admin redirect logic for trailing-slash/static hosting.
-
-See `BUSINESS_DATA.md` for verified data and fields that still require client confirmation.
-
-
-## v0.4 — Parts inventory + multilingual admin
-
-The demo now supports two inventory classes: vehicles and vehicle parts. Admin UI can be switched between LV/RU/EN. Parts have category/subcategory, condition, OEM/part numbers, donor vehicle, compatible makes/models, fitment year range, position/side, quantity and compatibility notes. Public demo routes: `/parts/` and `/part?id=...`. Production Supabase schema includes `parts` and `part_images`.
+No open-source licence is currently declared. The source is public for evaluation; reuse or redistribution requires explicit permission until a licence is added.
